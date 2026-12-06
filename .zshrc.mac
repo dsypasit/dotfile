@@ -54,3 +54,5 @@ excode(){
   fabric -p explain_code $1
 }
 
+
+source ~/dotfile/zsh_prompt

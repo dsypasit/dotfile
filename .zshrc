@@ -11,6 +11,7 @@ ZSH_CUSTOM=$HOME/.zsh-custom
 plugins=( git sudo zsh-autosuggestions zsh-syntax-highlighting )
 DISABLE_AUTO_UPDATE=true
 ZSH_DISABLE_COMPFIX=true
+ZSH_THEME=""
 source $ZSH/oh-my-zsh.sh
 
 # Arch only: pacman/AUR helpers
@@ -116,3 +117,4 @@ _cache_init() {
 _cache_init zoxide zoxide init zsh
 _cache_init fzf fzf --zsh
 _cache_init mise ~/.local/bin/mise activate zsh
+source ~/dotfile/zsh_prompt

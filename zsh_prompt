@@ -1,0 +1,52 @@
+# Catppuccin Mocha zsh prompt. Pure zsh, no Nerd Font. Sourced by .zshrc and .zshrc.mac.
+autoload -Uz vcs_info add-zsh-hook
+zmodload zsh/datetime
+
+# ---------- git ----------
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:*' check-for-changes true
+zstyle ':vcs_info:git:*' unstagedstr '✱'
+zstyle ':vcs_info:git:*' stagedstr '✚'
+zstyle ':vcs_info:git:*' formats ' %F{#cba6f7}%b%f%F{#f9e2af}%u%c%f'
+zstyle ':vcs_info:git:*' actionformats ' %F{#cba6f7}%b%f %F{#f38ba8}(%a)%f'
+
+# ---------- command duration (> 3s) ----------
+_prompt_preexec() { _cmd_start=$EPOCHREALTIME }
+_prompt_precmd() {
+	_cmd_dur=
+	if [[ -n $_cmd_start ]]; then
+		local d=$(( EPOCHREALTIME - _cmd_start ))
+		if (( d >= 3 )); then
+			local s=${d%.*}
+			(( s >= 60 )) && _cmd_dur=" %F{#f9e2af}$((s/60))m$((s%60))s%f" || _cmd_dur=" %F{#f9e2af}${s}s%f"
+		fi
+		unset _cmd_start
+	fi
+	vcs_info
+}
+add-zsh-hook preexec _prompt_preexec
+add-zsh-hook precmd _prompt_precmd
+
+# ---------- prompt ----------
+setopt prompt_subst
+_prompt_ssh=
+[[ -n $SSH_CONNECTION ]] && _prompt_ssh='%F{#a6e3a1}%n@%m%f '
+# path (3 levels) | git | duration | red code on failure | ❯ (green ok, red fail)
+PROMPT='${_prompt_ssh}%F{#89b4fa}%3~%f${vcs_info_msg_0_}${_cmd_dur}%(?.. %F{#f38ba8}✘%?%f) %(?.%F{#a6e3a1}.%F{#f38ba8})❯%f '
+RPROMPT='%F{#6c7086}%*%f'
+
+# ---------- plugin colors ----------
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#6c7086'
+typeset -A ZSH_HIGHLIGHT_STYLES
+ZSH_HIGHLIGHT_STYLES[command]='fg=#a6e3a1'
+ZSH_HIGHLIGHT_STYLES[builtin]='fg=#a6e3a1'
+ZSH_HIGHLIGHT_STYLES[alias]='fg=#a6e3a1'
+ZSH_HIGHLIGHT_STYLES[function]='fg=#a6e3a1'
+ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#f38ba8'
+ZSH_HIGHLIGHT_STYLES[path]='fg=#cdd6f4,underline'
+ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#f9e2af'
+ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#f9e2af'
+ZSH_HIGHLIGHT_STYLES[comment]='fg=#6c7086'
+ZSH_HIGHLIGHT_STYLES[precommand]='fg=#cba6f7'
+ZSH_HIGHLIGHT_STYLES[reserved-word]='fg=#cba6f7'
+ZSH_HIGHLIGHT_STYLES[globbing]='fg=#89dceb'
