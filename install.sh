@@ -269,7 +269,7 @@ link_dotfiles() {
 	link "$DOTFILE/.config/starship.toml" "$HOME/.config/starship.toml"
 
 	# nvim config is a git submodule of this repo.
-	if [ ! -e "$DOTFILE/nvim/init.lua" ] && [ ! -e "$DOTFILE/nvim/init.vim" ]; then
+	if [ ! -e "$DOTFILE/nvim/init.lua" ]; then
 		run git -C "$DOTFILE" submodule update --init nvim
 	fi
 	link "$DOTFILE/nvim" "$HOME/.config/nvim"
