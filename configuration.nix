@@ -128,6 +128,7 @@ in
       libgcc
       gcc
       ripgrep
+      difftastic
       fd
       ranger
       unstable.yazi

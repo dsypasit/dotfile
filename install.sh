@@ -170,6 +170,8 @@ ubuntu_extras() {
 
 	have starship || run sh -c 'curl -sS https://starship.rs/install.sh | sh -s -- --yes --bin-dir "$HOME/.local/bin"'
 	have mise || run sh -c 'curl -fsSL https://mise.run | sh'
+	# difftastic: not in apt, so use the upstream release binary (x86_64 / aarch64).
+	have difft || run sh -c 'arch=$(uname -m); url=$(curl -fsSL https://api.github.com/repos/Wilfred/difftastic/releases/latest | grep browser_download_url | grep "$arch-unknown-linux-gnu" | cut -d\" -f4); curl -fsSL "$url" | tar -xz -C "$HOME/.local/bin" difft' || warn "difftastic not installed. See https://difftastic.wilfred.me.uk/installation.html"
 
 	# .zshrc uses `fzf --zsh`, which needs fzf 0.48+. apt on Ubuntu LTS is older.
 	local fzf_ver

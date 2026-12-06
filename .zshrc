@@ -104,3 +104,4 @@ source ~/dotfile/alias
 eval "$(starship init zsh)"
 eval "$(zoxide init zsh)"
 eval "$(fzf --zsh)"
+eval "$(~/.local/bin/mise activate zsh)"

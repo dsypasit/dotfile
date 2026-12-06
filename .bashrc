@@ -170,6 +170,5 @@ export PATH="$PATH:/opt/nvim-linux64/bin"
 eval "$(~/.local/bin/mise activate bash)"
 export PATH=$PATH:/usr/local/go/bin
 . "$HOME/.cargo/env"
-eval "$(~/.local/bin/mise activate bash)"
 echo "hi bro!"
 export DISPLAY=$(cat /etc/resolv.conf | grep nameserver | awk '{print $2}'):0
