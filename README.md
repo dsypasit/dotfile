@@ -8,12 +8,15 @@ cd ~/dotfile
 ./install.sh
 ```
 
+The installer asks how to access the nvim GitHub submodule: GitHub CLI over HTTPS (recommended) or SSH. For GitHub CLI, run `gh auth login` first; for SSH, configure a GitHub SSH key. The choice applies to the nvim submodule, not to existing Git remotes.
+
 On Linux it asks whether you want a window manager (none, i3, or hyprland on Arch).
 On macOS it skips that question, since the WM tools are Linux only.
 
 Options:
 
 ```sh
+./install.sh --github gh|ssh         # choose nvim authentication (default: gh)
 ./install.sh --wm none|i3|hyprland   # skip the question
 ./install.sh --dry-run               # print every command, change nothing
 DOTFILE_OS=ubuntu ./install.sh --dry-run   # preview another OS

@@ -3,6 +3,7 @@
 #
 #   ./install.sh                  interactive (asks about a window manager on Linux)
 #   ./install.sh --wm none|i3|hyprland
+#   ./install.sh --github gh|ssh  choose GitHub authentication for nvim
 #   ./install.sh --dry-run        print what would run, change nothing
 #
 # Safe to re-run. Existing files are moved to <name>.bak.<timestamp>, never deleted.
@@ -12,12 +13,14 @@ set -u
 
 DOTFILE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WM=""
+GITHUB_METHOD=""
 DRY=0
 TS="$(date +%Y%m%d%H%M%S)"
 
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--wm) WM="${2:-}"; shift ;;
+	--github) GITHUB_METHOD="${2:-}"; [ -n "$GITHUB_METHOD" ] || { echo 'Missing --github value' >&2; exit 1; }; shift ;;
 	--dry-run) DRY=1 ;;
 	-h | --help) sed -n 2,9p "$0"; exit 0 ;;
 	*) echo "Unknown option: $1" >&2; exit 1 ;;
@@ -61,6 +64,21 @@ if [ "$OS" = unsupported ]; then
 	exit 1
 fi
 say "Detected: $OS"
+
+if [ -z "$GITHUB_METHOD" ]; then
+	if [ -t 0 ]; then
+		printf 'GitHub authentication for nvim: 1) gh (recommended)  2) ssh [1]: ' >&2
+		read -r choice
+		case "$choice" in
+		'' | 1) GITHUB_METHOD=gh ;;
+		2) GITHUB_METHOD=ssh ;;
+		*) echo 'Invalid GitHub choice' >&2; exit 1 ;;
+		esac
+	else
+		GITHUB_METHOD=gh
+	fi
+fi
+case "$GITHUB_METHOD" in gh | ssh) ;; *) echo 'Invalid --github (use gh or ssh)' >&2; exit 1 ;; esac
 
 # ---------- ask about window manager ----------
 choose_wm() {
@@ -270,7 +288,15 @@ link_dotfiles() {
 
 	# nvim config is a git submodule of this repo.
 	if [ ! -e "$DOTFILE/nvim/init.lua" ]; then
-		run git -C "$DOTFILE" submodule update --init nvim
+		if [ "$GITHUB_METHOD" = gh ]; then
+			if [ "$DRY" != 1 ] && ! gh auth status -h github.com >/dev/null 2>&1; then
+				echo 'GitHub CLI is not authenticated. Run: gh auth login' >&2
+				return 1
+			fi
+			run git -c url.https://github.com/.insteadOf=git@github.com: -C "$DOTFILE" submodule update --init nvim || return 1
+		else
+			run git -C "$DOTFILE" submodule update --init nvim || return 1
+		fi
 	fi
 	link "$DOTFILE/nvim" "$HOME/.config/nvim"
 
@@ -302,7 +328,7 @@ esac
 install_wm
 install_shell
 install_fonts
-link_dotfiles
+link_dotfiles || exit 1
 
 say "Done. Open a new terminal (or run: exec zsh)."
 [ "$DRY" = 1 ] && echo "That was a dry run. Nothing was changed."
