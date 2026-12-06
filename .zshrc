@@ -113,7 +113,6 @@ _cache_init() {
 	fi
 	source $f
 }
-_cache_init starship starship init zsh
 _cache_init zoxide zoxide init zsh
 _cache_init fzf fzf --zsh
 _cache_init mise ~/.local/bin/mise activate zsh

@@ -25,7 +25,6 @@ _cache_init() {
 }
 _cache_init zoxide zoxide init zsh
 source ~/dotfile/alias
-_cache_init starship starship init zsh
 
 alias ls='lsd'
 alias ll='lsd -l'

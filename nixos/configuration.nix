@@ -129,7 +129,6 @@ virtualisation.docker.enable = true;
      lua
      nodejs_21
      python3
-     starship
      tmux
      libgcc
      gcc

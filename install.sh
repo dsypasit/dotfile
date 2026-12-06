@@ -138,14 +138,14 @@ install_base_macos() {
 		say "Installing Homebrew"
 		run /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 	fi
-	run brew install git zsh tmux neovim fzf fd bat eza ripgrep zoxide starship \
+	run brew install git zsh tmux neovim fzf fd bat eza ripgrep zoxide \
 		lazygit gh jq yazi ranger btop fastfetch mise lazydocker lsd difftastic git-lfs
 	run brew install --cask font-hack-nerd-font
 }
 
 install_base_arch() {
 	run sudo pacman -Syu --noconfirm
-	arch_install base-devel git zsh tmux neovim fzf fd bat eza ripgrep zoxide starship \
+	arch_install base-devel git zsh tmux neovim fzf fd bat eza ripgrep zoxide \
 		lazygit github-cli jq yazi ranger btop fastfetch mise lazydocker difftastic \
 		git-lfs curl unzip
 }
@@ -162,13 +162,12 @@ install_base_ubuntu() {
 	ubuntu_extras
 }
 
-# Things apt lacks or ships too old: starship, mise, lazygit, fzf >= 0.48, fd/bat names.
+# Things apt lacks or ships too old: mise, lazygit, fzf >= 0.48, fd/bat names.
 ubuntu_extras() {
 	run mkdir -p "$HOME/.local/bin"
 	have fdfind && [ ! -e "$HOME/.local/bin/fd" ] && run ln -s "$(command -v fdfind)" "$HOME/.local/bin/fd"
 	have batcat && [ ! -e "$HOME/.local/bin/bat" ] && run ln -s "$(command -v batcat)" "$HOME/.local/bin/bat"
 
-	have starship || run sh -c 'curl -sS https://starship.rs/install.sh | sh -s -- --yes --bin-dir "$HOME/.local/bin"'
 	have mise || run sh -c 'curl -fsSL https://mise.run | sh'
 	# difftastic: not in apt, so use the upstream release binary (x86_64 / aarch64).
 	have difft || run sh -c 'arch=$(uname -m); url=$(curl -fsSL https://api.github.com/repos/Wilfred/difftastic/releases/latest | grep browser_download_url | grep "$arch-unknown-linux-gnu" | cut -d\" -f4); curl -fsSL "$url" | tar -xz -C "$HOME/.local/bin" difft' || warn "difftastic not installed. See https://difftastic.wilfred.me.uk/installation.html"
@@ -268,7 +267,6 @@ link_dotfiles() {
 	for d in bat btop lazygit yazi ranger kitty alacritty fontconfig; do
 		link "$DOTFILE/.config/$d" "$HOME/.config/$d"
 	done
-	link "$DOTFILE/.config/starship.toml" "$HOME/.config/starship.toml"
 
 	# nvim config is a git submodule of this repo.
 	if [ ! -e "$DOTFILE/nvim/init.lua" ]; then
