@@ -8,7 +8,9 @@ ZSH_CUSTOM=$HOME/.zsh-custom
 # source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
 
 # List of plugins used
-plugins=( git sudo zsh-256color zsh-autosuggestions zsh-syntax-highlighting )
+plugins=( git sudo zsh-autosuggestions zsh-syntax-highlighting )
+DISABLE_AUTO_UPDATE=true
+ZSH_DISABLE_COMPFIX=true
 source $ZSH/oh-my-zsh.sh
 
 # Arch only: pacman/AUR helpers
@@ -101,7 +103,17 @@ alias mkdir='mkdir -p'
 source ~/dotfile/alias
 # ~/.zshrc
 
-eval "$(starship init zsh)"
-eval "$(zoxide init zsh)"
-eval "$(fzf --zsh)"
-eval "$(~/.local/bin/mise activate zsh)"
+# Cache `<tool> init` output; regenerate when the binary changes.
+_cache_init() {
+	local name=$1; shift
+	local bin=${commands[$1]:-$1}
+	local f=$HOME/.cache/zsh-init/$name.zsh
+	if [[ ! -s $f || $bin -nt $f ]]; then
+		mkdir -p ${f:h}; "$@" >| $f 2>/dev/null
+	fi
+	source $f
+}
+_cache_init starship starship init zsh
+_cache_init zoxide zoxide init zsh
+_cache_init fzf fzf --zsh
+_cache_init mise ~/.local/bin/mise activate zsh
