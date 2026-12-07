@@ -40,7 +40,7 @@ alias vv='nvim ~/.config/nvim/init.vim'
 alias rng='ranger'
 alias yaz='yazi'
 alias vf='FZF_VF'
-alias cf='fc-list'
+alias fcl='fc-list'
 alias fp="fzf --preview 'bat --color=always {}'"
 alias ju='jupyter notebook'
 alias rh='cd $PWD; python3 -m http.server --cgi 8080'
